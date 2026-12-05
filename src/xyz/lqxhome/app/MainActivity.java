@@ -42,6 +42,7 @@ public class MainActivity extends Activity {
         build();
         show(0);
         startPolling();
+        UpdateManager.autoCheck(this);
     }
 
     private void build() {

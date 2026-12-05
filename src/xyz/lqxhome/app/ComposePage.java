@@ -105,7 +105,7 @@ public class ComposePage implements MainActivity.Page {
         pp.topMargin = Ui.dp(a, 12);
         box.addView(pick, pp);
 
-        TextView bl = Ui.tv(a, "身份牌", Ui.DIM, 12.5f, false);
+        TextView bl = Ui.tv(a, "发布标签", Ui.DIM, 12.5f, false);
         LinearLayout.LayoutParams bp = Ui.lp(LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         bp.topMargin = Ui.dp(a, 18);

@@ -174,6 +174,10 @@ public class MePage implements MainActivity.Page, PostCard.Host {
         box.addView(row("服务器", App.base(), new View.OnClickListener() {
             @Override public void onClick(View v) { editBase(); }
         }));
+        box.addView(row("检查更新", "当前 " + UpdateManager.versionName(act),
+                new View.OnClickListener() {
+            @Override public void onClick(View v) { UpdateManager.check(act, true); }
+        }));
         box.addView(row("崩溃日志", "上次闪退的堆栈", new View.OnClickListener() {
             @Override public void onClick(View v) {
                 String log = App.lastCrash();
