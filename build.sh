@@ -9,7 +9,7 @@ AJAR="$SDK/platforms/android-34/android.jar"
 OUT=build
 DIST=dist
 NAME=lqx-app
-VER=1.3.0
+VER=1.4.0
 
 # arm64 机器上 aapt2 / zipalign 是 x86_64 的，走 qemu
 if [ "$(uname -m)" = "aarch64" ] && command -v qemu-x86_64-static >/dev/null 2>&1; then
@@ -29,7 +29,7 @@ run_x "$BT/aapt2" link -o "$OUT/base.apk" \
   -I "$AJAR" --manifest AndroidManifest.xml \
   --java "$OUT/gen" \
   --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 6 --version-name "$VER" \
+  --version-code 7 --version-name "$VER" \
   "$OUT/res.zip"
 
 echo "[3/7] 编译 Java（$(( $(ls src/xyz/lqxhome/app/*.java | wc -l) )) 个源文件）"

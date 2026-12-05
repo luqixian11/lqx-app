@@ -114,19 +114,6 @@ public class MePage implements MainActivity.Page, PostCard.Host {
         });
         box.addView(av, avp);
 
-        // 身份牌
-        box.addView(section("身份牌"));
-        LinearLayout chips = Ui.row(act);
-        chips.setPadding(0, Ui.dp(act, 8), 0, 0);
-        for (final String bg : AuthActivity.BADGES) {
-            TextView chip = Ui.chip(act, bg, bg.equals(me.optString("badge")));
-            chip.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) { setBadge(bg); }
-            });
-            chips.addView(chip);
-        }
-        box.addView(chips);
-
         // 我的帖子
         JSONArray posts = o.optJSONArray("posts");
         int n = posts == null ? 0 : posts.length();
@@ -147,6 +134,10 @@ public class MePage implements MainActivity.Page, PostCard.Host {
 
         // 账号面板
         box.addView(section("账号"));
+        box.addView(row("身份牌", me.optString("badge").isEmpty() ? "还没选" : me.optString("badge"),
+                new View.OnClickListener() {
+            @Override public void onClick(View v) { pickBadge(); }
+        }));
         box.addView(row("用户名", "@" + me.optString("username"), new View.OnClickListener() {
             @Override public void onClick(View v) { editUsername(); }
         }));
@@ -239,6 +230,30 @@ public class MePage implements MainActivity.Page, PostCard.Host {
         });
     }
 
+    private void pickBadge() {
+        LinearLayout wrap = Ui.col(act);
+        wrap.setPadding(Ui.dp(act, 6), Ui.dp(act, 8), Ui.dp(act, 6), 0);
+        LinearLayout line1 = Ui.row(act);
+        LinearLayout line2 = Ui.row(act);
+        String[] bgs = AuthActivity.BADGES;
+        String cur = me == null ? "" : me.optString("badge");
+        for (int i = 0; i < bgs.length; i++) {
+            final String bg = bgs[i];
+            TextView chip = Ui.chip(act, bg, bg.equals(cur));
+            chip.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { setBadge(bg); }
+            });
+            (i < 3 ? line1 : line2).addView(chip);
+        }
+        wrap.addView(line1);
+        wrap.addView(line2);
+        new android.app.AlertDialog.Builder(act)
+                .setTitle("身份牌（30 天只能改一次）")
+                .setView(wrap)
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
     private void setBadge(final String bg) {
         App.bg(new App.Task<JSONObject>() {
             @Override public JSONObject run() throws Exception {
@@ -249,7 +264,11 @@ public class MePage implements MainActivity.Page, PostCard.Host {
         }, new App.Cb<JSONObject>() {
             @Override public void on(JSONObject o) { App.toast("身份牌改好了"); load(); }
         }, new App.Cb<Exception>() {
-            @Override public void on(Exception e) { App.toast(e.getMessage()); }
+            @Override public void on(Exception e) {
+                // 429 = 冷却期内，接口已返回中文提示
+                App.toast(e.getMessage());
+                load();
+            }
         });
     }
 
