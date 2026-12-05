@@ -20,6 +20,7 @@ public class ProfileActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        App.ensure(this);
         username = getIntent().getStringExtra("username");
         ScrollView sv = new ScrollView(this);
         sv.setBackgroundColor(Ui.BG);

@@ -24,7 +24,12 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (App.token().isEmpty()) { finish(); return; }
+        App.ensure(this);
+        if (App.token().isEmpty()) {
+            startActivity(new android.content.Intent(this, AuthActivity.class));
+            finish();
+            return;
+        }
         build();
         show(0);
     }
@@ -97,7 +102,11 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        if (App.token().isEmpty()) { finish(); return; }
+        if (App.token().isEmpty()) {
+            startActivity(new android.content.Intent(this, AuthActivity.class));
+            finish();
+            return;
+        }
         if (current >= 0 && pages[current] != null) pages[current].refresh();
     }
 

@@ -130,6 +130,16 @@ public class MePage implements MainActivity.Page {
                 App.toast("群号已复制：1139043203");
             }
         }));
+        box.addView(rowItem("崩溃日志", "上次闪退的堆栈", new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                String log = App.lastCrash();
+                new AlertDialog.Builder(act)
+                        .setTitle("上次崩溃日志")
+                        .setMessage(log.isEmpty() ? "没有记录，说明最近一次是正常退出的" : log)
+                        .setPositiveButton("知道了", null)
+                        .show();
+            }
+        }));
         box.addView(rowItem("服务器", App.base(), new View.OnClickListener() {
             @Override public void onClick(View v) { editBase(); }
         }));

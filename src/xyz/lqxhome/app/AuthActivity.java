@@ -28,6 +28,7 @@ public class AuthActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        App.ensure(this);
         if (!App.token().isEmpty()) {
             startActivity(new Intent(this, MainActivity.class));
             finish();
@@ -135,6 +136,23 @@ public class AuthActivity extends Activity {
             @Override public void onClick(View v) { editBase(); }
         });
         root.addView(foot, gap(18));
+
+        // 上次启动崩过就把入口摆出来，方便把堆栈发出来
+        final String crash = App.lastCrash();
+        if (!crash.isEmpty()) {
+            TextView dbg = Ui.tv(this, "上次启动崩溃过 · 点这里看日志", Ui.PINK, 11.5f, false);
+            dbg.setGravity(Gravity.CENTER);
+            dbg.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    new AlertDialog.Builder(AuthActivity.this)
+                            .setTitle("崩溃日志")
+                            .setMessage(crash)
+                            .setPositiveButton("知道了", null)
+                            .show();
+                }
+            });
+            root.addView(dbg, gap(14));
+        }
 
         setContentView(sv);
     }

@@ -32,6 +32,7 @@ public class PostActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        App.ensure(this);
         postId = getIntent().getIntExtra("post_id", 0);
         buildSkeleton();
         load();
