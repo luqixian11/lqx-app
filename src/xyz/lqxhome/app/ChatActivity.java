@@ -80,6 +80,7 @@ public class ChatActivity extends Activity {
         sendBtn = Ui.tv(this, "发", Ui.ACC_INK, 14, true);
         sendBtn.setGravity(Gravity.CENTER);
         sendBtn.setBackground(Ui.box(this, Ui.ACC, 20, 0, 0));
+        Ui.glow(sendBtn, 0x557FB2FF, 10);
         LinearLayout.LayoutParams sp = Ui.lp(Ui.dp(this, 54), Ui.dp(this, 38));
         sp.leftMargin = Ui.dp(this, 8);
         inBar.addView(sendBtn, sp);

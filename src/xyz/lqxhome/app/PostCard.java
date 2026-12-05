@@ -28,7 +28,7 @@ public class PostCard {
         boolean pinned = p.optBoolean("is_pinned");
 
         LinearLayout card = Ui.col(c);
-        card.setBackground(Ui.box(c, Ui.CARD, 16, Ui.LINE, 1));
+        card.setBackground(Ui.box(c, Ui.CARD, 18, Ui.LINE, 1));
         LinearLayout.LayoutParams clp = Ui.lp(widthPx, LinearLayout.LayoutParams.WRAP_CONTENT);
         clp.setMargins(Ui.dp(c, 5), Ui.dp(c, 5), Ui.dp(c, 5), Ui.dp(c, 5));
         card.setLayoutParams(clp);

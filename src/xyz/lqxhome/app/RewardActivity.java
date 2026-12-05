@@ -38,7 +38,7 @@ public class RewardActivity extends Activity {
         final ImageView img = new ImageView(this);
         img.setAdjustViewBounds(true);
         img.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        img.setBackground(Ui.box(this, Ui.CARD, 16, Ui.LINE, 1));
+        img.setBackground(Ui.box(this, Ui.CARD, 18, Ui.LINE, 1));
         LinearLayout.LayoutParams ip = Ui.lp(LinearLayout.LayoutParams.MATCH_PARENT,
                 Ui.dp(this, 300));
         img.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));

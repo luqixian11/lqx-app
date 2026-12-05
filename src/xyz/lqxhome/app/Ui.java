@@ -26,11 +26,17 @@ public class Ui {
 
     public static void applyMode(int mode) {
         if (mode == THEME_LIGHT) {
-            BG = 0xFFF5F6F8; CARD = 0xFFFFFFFF; CARD2 = 0xFFF0F2F5; LINE = 0xFFE3E6EB;
+            BG = 0xFFF5F6F8;
+            CARD = 0xCCFFFFFF;      // 白玻璃
+            CARD2 = 0xCCF0F2F5;
+            LINE = 0xFFE3E6EB;
             FG = 0xFF16191F; FG2 = 0xFF3D4553; DIM = 0xFF6B7280; DIM2 = 0xFF9AA1AE;
             ACC = 0xFF2F6FED; ACC_SOFT = 0xFFE7EFFD; PINK = 0xFFE35C86; ACC_INK = 0xFFFFFFFF;
         } else {
-            BG = 0xFF0B0D11; CARD = 0xFF161A21; CARD2 = 0xFF1C222B; LINE = 0xFF242A34;
+            BG = 0xFF0B0D11;
+            CARD = 0xA8151A21;      // 半透明卡片，模拟磨砂玻璃
+            CARD2 = 0xCC1C222B;
+            LINE = 0xFF242A34;
             FG = 0xFFE9EDF4; FG2 = 0xFFC3CCDA; DIM = 0xFF8B95A6; DIM2 = 0xFF5F6A7D;
             ACC = 0xFF7FB2FF; ACC_SOFT = 0xFF1B2A44; PINK = 0xFFFF7FA8; ACC_INK = 0xFF06101F;
         }
@@ -138,6 +144,17 @@ public class Ui {
         p.leftMargin = dp(c, 6);
         t.setLayoutParams(p);
         return t;
+    }
+
+    /** 给 TextView/按钮加外发光阴影（模拟玻璃高光）。 */
+    public static void glow(android.view.View v, int color, float radiusDp) {
+        float r = dp(v.getContext(), radiusDp);
+        v.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null);
+        android.graphics.Paint p = new android.graphics.Paint();
+        p.setShadowLayer(r, 0, r * 0.35f, color);
+        if (v instanceof TextView) {
+            ((TextView) v).setShadowLayer(r, 0, r * 0.35f, color);
+        }
     }
 
     public static TextView chip(Context c, String text, boolean on) {

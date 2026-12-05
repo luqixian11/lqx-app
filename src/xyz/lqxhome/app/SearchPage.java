@@ -112,7 +112,7 @@ public class SearchPage implements MainActivity.Page {
         @Override public View getView(int i, View cv, ViewGroup parent) {
             final JSONObject p = people.get(i);
             LinearLayout row = Ui.row(act);
-            row.setBackground(Ui.box(act, Ui.CARD, 14, Ui.LINE, 1));
+            row.setBackground(Ui.box(act, Ui.CARD, 16, Ui.LINE, 1));
             int pad = Ui.dp(act, 12);
             row.setPadding(pad, pad, pad, pad);
             LinearLayout.LayoutParams rp = Ui.lp(LinearLayout.LayoutParams.MATCH_PARENT,

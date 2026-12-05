@@ -87,7 +87,7 @@ public class MessagesPage implements MainActivity.Page {
         @Override public View getView(int i, View cv, ViewGroup parent) {
             final JSONObject c = items.get(i);
             LinearLayout row = Ui.row(act);
-            row.setBackground(Ui.box(act, Ui.CARD, 14, Ui.LINE, 1));
+            row.setBackground(Ui.box(act, Ui.CARD, 16, Ui.LINE, 1));
             row.setPadding(Ui.dp(act, 12), Ui.dp(act, 11), Ui.dp(act, 12), Ui.dp(act, 11));
             LinearLayout.LayoutParams rp = Ui.lp(LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT);

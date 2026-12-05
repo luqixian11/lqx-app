@@ -44,7 +44,7 @@ public class FeedbackActivity extends Activity {
         content.setTextSize(14.5f);
         content.setLines(6);
         content.setGravity(Gravity.TOP);
-        content.setBackground(Ui.box(this, Ui.CARD, 14, Ui.LINE, 1));
+        content.setBackground(Ui.box(this, Ui.CARD, 16, Ui.LINE, 1));
         content.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
         root.addView(content, Ui.lp(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 170)));
 
