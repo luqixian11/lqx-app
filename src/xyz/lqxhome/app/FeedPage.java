@@ -54,6 +54,12 @@ public class FeedPage implements MainActivity.Page {
         });
         empty = Ui.tv(a, "这里还什么都没有", Ui.DIM, 14, false);
         empty.setGravity(android.view.Gravity.CENTER);
+        empty.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                empty.setText("正在重试…");
+                refresh();
+            }
+        });
         root.addView(list, Ui.lp(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.MATCH_PARENT));
         root.addView(empty, new FrameLayout.LayoutParams(
@@ -98,7 +104,7 @@ public class FeedPage implements MainActivity.Page {
                 loading = false;
                 App.toast(e.getMessage());
                 if (items.isEmpty()) {
-                    empty.setText("网络不太好，下拉重进试试");
+                    empty.setText("网络不太好\n点这里重试");
                     empty.setVisibility(View.VISIBLE);
                 }
             }

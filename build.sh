@@ -9,7 +9,7 @@ AJAR="$SDK/platforms/android-34/android.jar"
 OUT=build
 DIST=dist
 NAME=lqx-app
-VER=1.0
+VER=1.0.1
 
 # arm64 机器上 aapt2 / zipalign 是 x86_64 的，走 qemu
 if [ "$(uname -m)" = "aarch64" ] && command -v qemu-x86_64-static >/dev/null 2>&1; then
@@ -29,7 +29,7 @@ run_x "$BT/aapt2" link -o "$OUT/base.apk" \
   -I "$AJAR" --manifest AndroidManifest.xml \
   --java "$OUT/gen" \
   --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 1 --version-name "$VER" \
+  --version-code 2 --version-name "$VER" \
   "$OUT/res.zip"
 
 echo "[3/7] 编译 Java（$(( $(ls src/xyz/lqxhome/app/*.java | wc -l) )) 个源文件）"
@@ -54,7 +54,8 @@ PY
 
 echo "[6/7] 对齐 + 签名"
 run_x "$BT/zipalign" -f 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
-KS="$OUT/lqx.keystore"
+KS=".keystore/lqx.keystore"
+mkdir -p .keystore
 if [ ! -f "$KS" ]; then
   keytool -genkeypair -v -keystore "$KS" -alias lqx -keyalg RSA -keysize 2048 \
     -validity 10000 -storepass lqxhome -keypass lqxhome \

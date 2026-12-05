@@ -12,3 +12,6 @@ local.properties
 # 系统
 .DS_Store
 Thumbs.db
+
+# 签名文件（本地保留，不进仓库）
+.keystore/

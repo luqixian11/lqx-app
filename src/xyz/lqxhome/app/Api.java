@@ -43,6 +43,42 @@ public class Api {
     }
 
     public static JSONObject req(String path, String method, JSONObject body) throws Exception {
+        Exception last = null;
+        for (int attempt = 0; attempt < 3; attempt++) {
+            try {
+                return reqOnce(path, method, body);
+            } catch (Err e) {
+                // 4xx 是业务错误，重试没意义
+                if (e.code < 500) throw e;
+                last = e;
+            } catch (java.io.IOException e) {
+                last = e;
+            }
+            try { Thread.sleep(attempt == 0 ? 400 : 1200); } catch (InterruptedException ignored) { }
+        }
+        throw friendly(last);
+    }
+
+    /** 把 5xx / 断网 / 超时翻译成能看懂的话。 */
+    private static Err friendly(Exception e) {
+        if (e instanceof Err) {
+            Err er = (Err) e;
+            if (er.code == 502 || er.code == 503 || er.code == 504) {
+                return new Err(er.code, "服务器正在重启，稍等一下再试");
+            }
+            return er;
+        }
+        String msg = e == null ? "" : String.valueOf(e.getMessage()).toLowerCase();
+        if (msg.contains("timeout") || msg.contains("timed out")) {
+            return new Err(0, "网络有点慢，重试一下");
+        }
+        if (msg.contains("refused") || msg.contains("unreachable") || msg.contains("unknown host")) {
+            return new Err(0, "连不上服务器，检查一下网络");
+        }
+        return new Err(0, "请求失败，稍后再试（" + (e == null ? "未知错误" : e.getClass().getSimpleName()) + "）");
+    }
+
+    private static JSONObject reqOnce(String path, String method, JSONObject body) throws Exception {
         HttpURLConnection c = open(path, method);
         try {
             if (body != null) {
@@ -62,6 +98,7 @@ public class Api {
             try {
                 o = text.isEmpty() ? new JSONObject() : new JSONObject(text);
             } catch (Exception pe) {
+                if (code >= 400) throw new Err(code, "服务器返回异常（" + code + "）");
                 throw new Err(code, "服务器返回格式不对（" + code + "）");
             }
             boolean ok = o.optBoolean("ok", code < 400);

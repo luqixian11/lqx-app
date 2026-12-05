@@ -37,7 +37,8 @@ export ANDROID_HOME=/opt/android-sdk   # 改成你的 SDK 路径
 # 产物：dist/lqx-app-1.0.apk
 ```
 
-脚本会自动生成调试签名 `build/lqx.keystore`（密码 `lqxhome`），仅用于自己安装测试；
+脚本会把签名文件放在 `.keystore/lqx.keystore`（已 gitignore，密码 `lqxhome`），
+**不要删**——删了下次构建签名就变了，老用户没法覆盖安装。仅用于自己安装测试；
 要发布请换成自己的 keystore。
 
 arm64 机器上 `aapt2` / `zipalign` 是 x86_64 二进制，脚本会自动套 `qemu-x86_64-static`（装了才需要）。
@@ -68,6 +69,11 @@ POST /api/app/badge           {badge}
 ```
 
 除 feed / search / post 详情 / 用户主页外都需要 Bearer Token。
+
+## 版本说明
+
+- **1.0.1**：网络失败自动重试（5xx / 断网 / 超时，退避 400ms → 1200ms）；错误提示改成「服务器正在重启，稍等一下再试」这类能看懂的话；首页空态可点「重试」。签名换成了固定 keystore，1.0 装的设备和 1.0.1 签名不同，**先卸载旧版再装**。
+- **1.0**：首个原生版。
 
 ## 许可
 
