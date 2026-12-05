@@ -1,0 +1,74 @@
+# 校园墙 · LQX App
+
+一个**原生 Android 客户端**（不是网页套壳）：Java + 系统控件手写界面，通过 JSON API 和 `pic.lqxhome.xyz` 通信。
+没有 WebView，没有 AndroidX / Compose / 第三方网络库 / 图片库，整包 50 KB 左右。
+
+## 功能
+
+- **登录 / 注册**：注册时选身份牌（一中 / 郑高 / 滨河 / 清风路 / 涟州 / 金城）
+- **首页**：瀑布式信息流，图片帖与文字帖，点赞数、评论数、身份牌、公告标记；滑到底自动加载下一页
+- **帖子详情**：完整正文、大图、评论区、发评论、点赞、复制链接、系统分享
+- **发帖**：文字或图片（最多 9 张，SAF 选图，不申请存储权限）、匿名开关、身份牌必选
+- **找人**：按用户名 / 昵称搜索，列表里直接关注 / 取关，点进主页
+- **我的**：资料、关注 / 粉丝数、改身份牌、我的帖子、官方通知群（QQ 1139043203）、切换服务器、退出登录
+
+## 界面
+
+深色主题（`#0B0D11` 底 + `#7FB2FF` 主色），底部四栏：首页 / 找人 / 发布 / 我的。
+
+## 技术栈
+
+| 层 | 选型 |
+|---|---|
+| 语言 | Java 8（`javac -source 8 -target 8`） |
+| UI | 纯系统控件（LinearLayout / ListView / TextView / ImageView），代码内构建 |
+| 网络 | `HttpURLConnection` + `org.json`，自写 multipart 上传 |
+| 图片 | 自写 `ImageLoader`（LruCache + 线程池 + 圆形裁剪） |
+| 鉴权 | `Authorization: Bearer <token>`，Token 存 SharedPreferences |
+| 构建 | `aapt2 → javac → d8 → zipalign → apksigner`，**不用 Gradle** |
+
+## 构建
+
+需要 JDK 17 和 Android SDK（platforms;android-34、build-tools;34.0.0）：
+
+```bash
+export ANDROID_HOME=/opt/android-sdk   # 改成你的 SDK 路径
+./build.sh
+# 产物：dist/lqx-app-1.0.apk
+```
+
+脚本会自动生成调试签名 `build/lqx.keystore`（密码 `lqxhome`），仅用于自己安装测试；
+要发布请换成自己的 keystore。
+
+arm64 机器上 `aapt2` / `zipalign` 是 x86_64 二进制，脚本会自动套 `qemu-x86_64-static`（装了才需要）。
+
+## 服务器
+
+App 默认连 `https://pic.lqxhome.xyz`。运行时可在 **我的 → 服务器** 里改（局域网调试填 `http://<局域网IP>:8081`），
+或在登录页长按左上角品牌进入设置。
+
+## API
+
+服务端在 `lqx-gallery` 仓库的 `server/app.py`，前缀 `/api/app`：
+
+```
+POST /api/app/register        {username,nickname,password,badge}
+POST /api/app/login           {username,password}
+POST /api/app/logout
+GET  /api/app/feed?page=&per=
+GET  /api/app/post/<id>
+POST /api/app/like/<id>
+POST /api/app/comment/<id>    {body}
+POST /api/app/upload          multipart: mode/caption/badge/anon/images[]
+GET  /api/app/me
+GET  /api/app/user/<username>
+POST /api/app/follow/<uid>
+GET  /api/app/search?q=
+POST /api/app/badge           {badge}
+```
+
+除 feed / search / post 详情 / 用户主页外都需要 Bearer Token。
+
+## 许可
+
+MIT

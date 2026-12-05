@@ -1,0 +1,138 @@
+package xyz.lqxhome.app;
+
+import android.content.ContentResolver;
+import android.net.Uri;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.List;
+
+/** 极简 JSON / multipart 客户端，只依赖 java.net + org.json。 */
+public class Api {
+
+    public static class Err extends Exception {
+        public final int code;
+        public Err(int code, String msg) { super(msg); this.code = code; }
+    }
+
+    private static HttpURLConnection open(String path, String method) throws IOException {
+        URL u = new URL(App.base() + path);
+        HttpURLConnection c = (HttpURLConnection) u.openConnection();
+        c.setRequestMethod(method);
+        c.setConnectTimeout(12000);
+        c.setReadTimeout(25000);
+        c.setRequestProperty("Accept", "application/json");
+        String t = App.token();
+        if (t != null && !t.isEmpty()) c.setRequestProperty("Authorization", "Bearer " + t);
+        return c;
+    }
+
+    private static byte[] readAll(InputStream in) throws IOException {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+        in.close();
+        return bos.toByteArray();
+    }
+
+    public static JSONObject req(String path, String method, JSONObject body) throws Exception {
+        HttpURLConnection c = open(path, method);
+        try {
+            if (body != null) {
+                byte[] b = body.toString().getBytes("UTF-8");
+                c.setDoOutput(true);
+                c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                c.setFixedLengthStreamingMode(b.length);
+                OutputStream os = c.getOutputStream();
+                os.write(b);
+                os.flush();
+                os.close();
+            }
+            int code = c.getResponseCode();
+            InputStream is = code >= 400 ? c.getErrorStream() : c.getInputStream();
+            String text = is == null ? "" : new String(readAll(is), "UTF-8");
+            JSONObject o;
+            try {
+                o = text.isEmpty() ? new JSONObject() : new JSONObject(text);
+            } catch (Exception pe) {
+                throw new Err(code, "服务器返回格式不对（" + code + "）");
+            }
+            boolean ok = o.optBoolean("ok", code < 400);
+            if (code >= 400 || !ok) {
+                throw new Err(code, o.optString("error", "请求失败（" + code + "）"));
+            }
+            return o;
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    public static JSONObject get(String path) throws Exception {
+        return req(path, "GET", null);
+    }
+
+    public static JSONObject post(String path, JSONObject body) throws Exception {
+        return req(path, "POST", body == null ? new JSONObject() : body);
+    }
+
+    /** 发帖：文字 + 最多 9 张图。 */
+    public static JSONObject upload(String caption, String badge, boolean anon,
+                                    String mode, List<Uri> images, ContentResolver cr)
+            throws Exception {
+        String boundary = "----lqx" + System.currentTimeMillis();
+        HttpURLConnection c = open("/api/app/upload", "POST");
+        try {
+            c.setDoOutput(true);
+            c.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
+            OutputStream os = c.getOutputStream();
+
+            writeField(os, boundary, "mode", mode);
+            writeField(os, boundary, "caption", caption == null ? "" : caption);
+            writeField(os, boundary, "badge", badge == null ? "" : badge);
+            if (anon) writeField(os, boundary, "anon", "1");
+
+            if (images != null) {
+                for (Uri u : images) {
+                    InputStream is = cr.openInputStream(u);
+                    if (is == null) continue;
+                    byte[] data = readAll(is);
+                    os.write(("--" + boundary + "\r\n").getBytes("UTF-8"));
+                    os.write(("Content-Disposition: form-data; name=\"images\"; filename=\"upload.jpg\"\r\n")
+                            .getBytes("UTF-8"));
+                    os.write("Content-Type: image/jpeg\r\n\r\n".getBytes("UTF-8"));
+                    os.write(data);
+                    os.write("\r\n".getBytes("UTF-8"));
+                }
+            }
+            os.write(("--" + boundary + "--\r\n").getBytes("UTF-8"));
+            os.flush();
+            os.close();
+
+            int code = c.getResponseCode();
+            InputStream is = code >= 400 ? c.getErrorStream() : c.getInputStream();
+            String text = is == null ? "" : new String(readAll(is), "UTF-8");
+            JSONObject o = text.isEmpty() ? new JSONObject() : new JSONObject(text);
+            if (code >= 400 || !o.optBoolean("ok", false)) {
+                throw new Err(code, o.optString("error", "发送失败（" + code + "）"));
+            }
+            return o;
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    private static void writeField(OutputStream os, String boundary, String k, String v)
+            throws IOException {
+        os.write(("--" + boundary + "\r\n").getBytes("UTF-8"));
+        os.write(("Content-Disposition: form-data; name=\"" + k + "\"\r\n\r\n").getBytes("UTF-8"));
+        os.write(v.getBytes("UTF-8"));
+        os.write("\r\n".getBytes("UTF-8"));
+    }
+}
