@@ -75,6 +75,29 @@ POST /api/app/badge           {badge}
 - **1.0.1**：网络失败自动重试（5xx / 断网 / 超时，退避 400ms → 1200ms）；错误提示改成「服务器正在重启，稍等一下再试」这类能看懂的话；首页空态可点「重试」。签名换成了固定 keystore，1.0 装的设备和 1.0.1 签名不同，**先卸载旧版再装**。
 - **1.0**：首个原生版。
 
+## 发布到下载页（以后都这样）
+
+构建完跑一条命令，就把新包挂到站点下载位（覆盖固定名 + 版本化留档 + 写 release.json）：
+
+```bash
+GALLERY_DIR=/srv/lqxhome/gallery ./scripts/publish-app.sh \
+  dist/lqx-app-1.0.1.apk "网络失败自动重试、固定签名"
+```
+
+脚本会：校验签名 → 读包里的真实版本号 → 拷贝成 `lqx-app-<ver>.apk` / `lqx-app.apk` / 覆盖老链接 `lqx-gallery.apk` → 更新 `release.json`（保留最近 20 条历史）→ 自检四个地址。
+
+发布后可用地址：
+
+| 用途 | 地址 |
+|---|---|
+| 下载页（永远最新） | `https://pic.lqxhome.xyz/app` |
+| 固定直链 | `https://pic.lqxhome.xyz/static/app/lqx-app.apk` |
+| 版本直链 | `https://pic.lqxhome.xyz/static/app/lqx-app-1.0.1.apk` |
+| 老链接（兼容二维码） | `https://pic.lqxhome.xyz/static/app/lqx-gallery.apk` |
+| 版本信息 JSON | `https://pic.lqxhome.xyz/version.json` |
+
+`lqxhome.xyz` 落地页的下载按钮和版本号会自动跟着 `version.json` 变，不用再改页面。
+
 ## 许可
 
 MIT
