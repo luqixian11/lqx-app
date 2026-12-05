@@ -165,6 +165,36 @@ public class Api {
         }
     }
 
+    /** 换头像：单文件 multipart。 */
+    public static JSONObject uploadAvatar(Uri uri, ContentResolver cr) throws Exception {
+        String boundary = "----lqxav" + System.currentTimeMillis();
+        HttpURLConnection c = open("/api/app/avatar", "POST");
+        try {
+            c.setDoOutput(true);
+            c.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
+            OutputStream os = c.getOutputStream();
+            byte[] data = readAll(cr.openInputStream(uri));
+            os.write(("--" + boundary + "\r\n").getBytes("UTF-8"));
+            os.write(("Content-Disposition: form-data; name=\"avatar\"; filename=\"a.jpg\"\r\n")
+                    .getBytes("UTF-8"));
+            os.write("Content-Type: image/jpeg\r\n\r\n".getBytes("UTF-8"));
+            os.write(data);
+            os.write(("\r\n--" + boundary + "--\r\n").getBytes("UTF-8"));
+            os.flush();
+            os.close();
+            int code = c.getResponseCode();
+            InputStream is = code >= 400 ? c.getErrorStream() : c.getInputStream();
+            String text = is == null ? "" : new String(readAll(is), "UTF-8");
+            JSONObject o = text.isEmpty() ? new JSONObject() : new JSONObject(text);
+            if (code >= 400 || !o.optBoolean("ok", false)) {
+                throw new Err(code, o.optString("error", "上传失败（" + code + "）"));
+            }
+            return o;
+        } finally {
+            c.disconnect();
+        }
+    }
+
     private static void writeField(OutputStream os, String boundary, String k, String v)
             throws IOException {
         os.write(("--" + boundary + "\r\n").getBytes("UTF-8"));

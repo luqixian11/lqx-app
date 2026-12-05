@@ -19,6 +19,7 @@ import java.util.List;
 public class ComposePage implements MainActivity.Page {
 
     static final int REQ_PICK = 1001;
+    static final int REQ_AVATAR = 1002;
 
     private final MainActivity act;
     private final ScrollView root;
@@ -39,6 +40,43 @@ public class ComposePage implements MainActivity.Page {
         root.addView(box);
 
         box.addView(Ui.tv(a, "发点什么", Ui.FG, 20, true));
+
+        LinearLayout tabs = Ui.row(a);
+        final TextView tImg = Ui.tv(a, "图片", Ui.ACC_INK, 13, true);
+        final TextView tTxt = Ui.tv(a, "文字", Ui.DIM, 13, false);
+        for (TextView t : new TextView[]{tImg, tTxt}) {
+            t.setGravity(Gravity.CENTER);
+            t.setPadding(Ui.dp(a, 16), Ui.dp(a, 8), Ui.dp(a, 16), Ui.dp(a, 8));
+        }
+        tImg.setBackground(Ui.box(a, Ui.ACC, 18, 0, 0));
+        tTxt.setBackground(Ui.box(a, Ui.CARD2, 18, Ui.LINE, 1));
+        LinearLayout.LayoutParams tp1 = Ui.lp(LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        tp1.topMargin = Ui.dp(a, 12);
+        tp1.rightMargin = Ui.dp(a, 8);
+        tabs.addView(tImg, tp1);
+        tabs.addView(tTxt);
+        box.addView(tabs);
+        tImg.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                tImg.setBackground(Ui.box(a, Ui.ACC, 18, 0, 0));
+                tImg.setTextColor(Ui.ACC_INK);
+                tTxt.setBackground(Ui.box(a, Ui.CARD2, 18, Ui.LINE, 1));
+                tTxt.setTextColor(Ui.DIM);
+                images.clear();
+                pickInfo.setText("＋ 添加图片（可选，最多 9 张）");
+            }
+        });
+        tTxt.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                tTxt.setBackground(Ui.box(a, Ui.ACC, 18, 0, 0));
+                tTxt.setTextColor(Ui.ACC_INK);
+                tImg.setBackground(Ui.box(a, Ui.CARD2, 18, Ui.LINE, 1));
+                tImg.setTextColor(Ui.DIM);
+                images.clear();
+                pickInfo.setText("＋ 添加图片（可选，最多 9 张）");
+            }
+        });
 
         caption = new EditText(a);
         caption.setHint("今天的光很好");

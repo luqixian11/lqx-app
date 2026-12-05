@@ -1,5 +1,6 @@
 package xyz.lqxhome.app;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.text.InputType;
 import android.view.Gravity;
@@ -20,7 +21,7 @@ import java.util.List;
 /** 找人：按用户名 / 昵称搜索，点一下关注。 */
 public class SearchPage implements MainActivity.Page {
 
-    private final MainActivity act;
+    private final Activity act;
     private final LinearLayout root;
     private final EditText input;
     private final ListView list;
@@ -29,7 +30,7 @@ public class SearchPage implements MainActivity.Page {
     private final TextView tip;
     private boolean searchMode;
 
-    public SearchPage(MainActivity a) {
+    public SearchPage(Activity a) {
         act = a;
         root = Ui.col(a);
         root.setBackgroundColor(Ui.BG);

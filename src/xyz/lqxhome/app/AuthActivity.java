@@ -29,6 +29,7 @@ public class AuthActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         App.ensure(this);
+        Ui.applyFromPrefs(this);
         if (!App.token().isEmpty()) {
             startActivity(new Intent(this, MainActivity.class));
             finish();

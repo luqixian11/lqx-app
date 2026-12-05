@@ -2,35 +2,57 @@ package xyz.lqxhome.app;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** 手写 UI 的小工具：dp、圆角背景、常用控件。 */
+/** 手写 UI：dp / 圆角 / 常用控件 / 双主题调色板。 */
 public class Ui {
 
-    public static final int BG = 0xFF0B0D11;
-    public static final int CARD = 0xFF161A21;
-    public static final int CARD2 = 0xFF1C222B;
-    public static final int LINE = 0xFF242A34;
-    public static final int FG = 0xFFE9EDF4;
-    public static final int FG2 = 0xFFC3CCDA;
-    public static final int DIM = 0xFF8B95A6;
-    public static final int DIM2 = 0xFF5F6A7D;
-    public static final int ACC = 0xFF7FB2FF;
-    public static final int ACC_SOFT = 0xFF1B2A44;
-    public static final int PINK = 0xFFFF7FA8;
+    // 主题模式
+    public static final int THEME_AUTO = 0;
+    public static final int THEME_LIGHT = 1;
+    public static final int THEME_DARK = 2;
+
+    // 当前调色板（applyTheme 后变化，Activity 需要 recreate 才生效）
+    public static int BG, CARD, CARD2, LINE, FG, FG2, DIM, DIM2, ACC, ACC_SOFT, PINK, ACC_INK;
+
+    static { applyMode(THEME_DARK); }
+
+    public static void applyMode(int mode) {
+        if (mode == THEME_LIGHT) {
+            BG = 0xFFF5F6F8; CARD = 0xFFFFFFFF; CARD2 = 0xFFF0F2F5; LINE = 0xFFE3E6EB;
+            FG = 0xFF16191F; FG2 = 0xFF3D4553; DIM = 0xFF6B7280; DIM2 = 0xFF9AA1AE;
+            ACC = 0xFF2F6FED; ACC_SOFT = 0xFFE7EFFD; PINK = 0xFFE35C86; ACC_INK = 0xFFFFFFFF;
+        } else {
+            BG = 0xFF0B0D11; CARD = 0xFF161A21; CARD2 = 0xFF1C222B; LINE = 0xFF242A34;
+            FG = 0xFFE9EDF4; FG2 = 0xFFC3CCDA; DIM = 0xFF8B95A6; DIM2 = 0xFF5F6A7D;
+            ACC = 0xFF7FB2FF; ACC_SOFT = 0xFF1B2A44; PINK = 0xFFFF7FA8; ACC_INK = 0xFF06101F;
+        }
+    }
+
+    /** 根据设置里的模式（跟随系统/亮/暗）选调色板。 */
+    public static void applyFromPrefs(Context c) {
+        int mode = Integer.parseInt(App.get("theme", String.valueOf(THEME_AUTO)));
+        boolean systemLight = (c.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_NO;
+        int real = mode == THEME_AUTO ? (systemLight ? THEME_LIGHT : THEME_DARK) : mode;
+        applyMode(real);
+    }
+
+    public static String themeName(Context c) {
+        int mode = Integer.parseInt(App.get("theme", String.valueOf(THEME_AUTO)));
+        return mode == THEME_LIGHT ? "亮色" : mode == THEME_DARK ? "暗色" : "跟随系统";
+    }
 
     public static int dp(Context c, float v) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
-                c.getResources().getDisplayMetrics());
-    }
-
-    public static int sp(Context c, float v) {
-        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v,
                 c.getResources().getDisplayMetrics());
     }
 
@@ -48,7 +70,7 @@ public class Ui {
         t.setText(text);
         t.setTextColor(color);
         t.setTextSize(sizeSp);
-        if (bold) t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
+        if (bold) t.setTypeface(t.getTypeface(), Typeface.BOLD);
         return t;
     }
 
@@ -86,9 +108,8 @@ public class Ui {
         return v;
     }
 
-    /** 头像：有图显示图片，没图显示首字。 */
-    public static android.widget.FrameLayout avatar(Context c, String url, String name, int sizeDp) {
-        android.widget.FrameLayout box = new android.widget.FrameLayout(c);
+    public static FrameLayout avatar(Context c, String url, String name, int sizeDp) {
+        FrameLayout box = new FrameLayout(c);
         int s = dp(c, sizeDp);
         box.setLayoutParams(lp(s, s));
         TextView ph = tv(c, name == null || name.isEmpty() ? "?" : name.substring(0, 1),
@@ -110,14 +131,29 @@ public class Ui {
 
     public static TextView badge(Context c, String text) {
         TextView t = tv(c, text, ACC, 10.5f, false);
-        GradientDrawable d = box(c, ACC_SOFT, 20, 0, 0);
-        t.setBackground(d);
+        t.setBackground(box(c, ACC_SOFT, 20, 0, 0));
         t.setPadding(dp(c, 7), dp(c, 2), dp(c, 7), dp(c, 2));
         LinearLayout.LayoutParams p = lp(LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         p.leftMargin = dp(c, 6);
         t.setLayoutParams(p);
         return t;
+    }
+
+    public static TextView chip(Context c, String text, boolean on) {
+        TextView t = tv(c, text, on ? ACC : DIM, 13, false);
+        t.setPadding(dp(c, 15), dp(c, 7), dp(c, 15), dp(c, 7));
+        t.setBackground(box(c, on ? ACC_SOFT : CARD2, 20, on ? ACC : LINE, 1));
+        LinearLayout.LayoutParams lp = lp(LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.rightMargin = dp(c, 8);
+        t.setLayoutParams(lp);
+        return t;
+    }
+
+    public static void styleChip(TextView t, boolean on) {
+        t.setTextColor(on ? ACC : DIM);
+        t.setBackground(box(t.getContext(), on ? ACC_SOFT : CARD2, 20, on ? ACC : LINE, 1));
     }
 
     public static int color(String hex) {

@@ -33,6 +33,7 @@ public class PostActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         App.ensure(this);
+        Ui.applyFromPrefs(this);
         postId = getIntent().getIntExtra("post_id", 0);
         buildSkeleton();
         load();
@@ -196,6 +197,105 @@ public class PostActivity extends Activity {
         cc.leftMargin = Ui.dp(this, 12);
         stats.addView(cmtCount, cc);
         bodyBox.addView(stats, stp);
+
+        // 关注 / 私信 / 举报（自己则是删除）
+        LinearLayout acts = Ui.row(this);
+        LinearLayout.LayoutParams ap = Ui.lp(LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        ap.topMargin = Ui.dp(this, 10);
+        if (!post.optBoolean("is_self")) {
+            final TextView follow = Ui.tv(this,
+                    post.optBoolean("i_follow") ? "已关注" : "关注",
+                    post.optBoolean("i_follow") ? Ui.DIM : Ui.ACC, 12.5f, true);
+            follow.setGravity(Gravity.CENTER);
+            follow.setBackground(Ui.box(this,
+                    post.optBoolean("i_follow") ? Ui.CARD2 : Ui.ACC_SOFT, 16,
+                    post.optBoolean("i_follow") ? Ui.LINE : Ui.ACC, 1));
+            follow.setPadding(Ui.dp(this, 18), Ui.dp(this, 7), Ui.dp(this, 18), Ui.dp(this, 7));
+            follow.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    App.bg(new App.Task<JSONObject>() {
+                        @Override public JSONObject run() throws Exception {
+                            return Api.post("/api/app/follow/" + post.optInt("user_id"), null);
+                        }
+                    }, new App.Cb<JSONObject>() {
+                        @Override public void on(JSONObject o) {
+                            boolean now = o.optBoolean("following");
+                            follow.setText(now ? "已关注" : "关注");
+                            follow.setTextColor(now ? Ui.DIM : Ui.ACC);
+                        }
+                    }, new App.Cb<Exception>() {
+                        @Override public void on(Exception e) { App.toast(e.getMessage()); }
+                    });
+                }
+            });
+            acts.addView(follow);
+
+            TextView dm = Ui.tv(this, "私信", Ui.DIM, 12.5f, false);
+            dm.setPadding(Ui.dp(this, 16), Ui.dp(this, 7), Ui.dp(this, 16), Ui.dp(this, 7));
+            dm.setBackground(Ui.box(this, Ui.CARD2, 16, Ui.LINE, 1));
+            LinearLayout.LayoutParams dmp = Ui.lp(LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            dmp.leftMargin = Ui.dp(this, 8);
+            dm.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    Intent it = new Intent(PostActivity.this, ChatActivity.class);
+                    it.putExtra("username", post.optString("username"));
+                    it.putExtra("nickname", post.optString("nickname"));
+                    startActivity(it);
+                }
+            });
+            acts.addView(dm, dmp);
+
+            TextView rep = Ui.tv(this, "举报", Ui.DIM2, 12, false);
+            rep.setPadding(Ui.dp(this, 12), Ui.dp(this, 7), Ui.dp(this, 12), Ui.dp(this, 7));
+            rep.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    final String[] rs = {"人身攻击", "造谣", "泄露隐私", "广告", "其他"};
+                    new android.app.AlertDialog.Builder(PostActivity.this)
+                            .setTitle("举报原因").setItems(rs, new android.content.DialogInterface.OnClickListener() {
+                                @Override public void onClick(android.content.DialogInterface d, int w) {
+                                    App.bg(new App.Task<JSONObject>() {
+                                        @Override public JSONObject run() throws Exception {
+                                            JSONObject b = new JSONObject();
+                                            b.put("reason", rs[w]);
+                                            return Api.post("/api/app/report/" + postId, b);
+                                        }
+                                    }, new App.Cb<JSONObject>() {
+                                        @Override public void on(JSONObject o) { App.toast("收到，管理员会处理"); }
+                                    }, new App.Cb<Exception>() {
+                                        @Override public void on(Exception e) { App.toast(e.getMessage()); }
+                                    });
+                                }
+                            }).show();
+                }
+            });
+            acts.addView(rep);
+        } else {
+            TextView del = Ui.tv(this, "删除这条", Ui.PINK, 12.5f, false);
+            del.setPadding(Ui.dp(this, 12), Ui.dp(this, 7), Ui.dp(this, 12), Ui.dp(this, 7));
+            del.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    new android.app.AlertDialog.Builder(PostActivity.this)
+                            .setMessage("删掉这条帖子？")
+                            .setPositiveButton("删", new android.content.DialogInterface.OnClickListener() {
+                                @Override public void onClick(android.content.DialogInterface d, int w) {
+                                    App.bg(new App.Task<JSONObject>() {
+                                        @Override public JSONObject run() throws Exception {
+                                            return Api.req("/api/app/post/" + postId, "DELETE", null);
+                                        }
+                                    }, new App.Cb<JSONObject>() {
+                                        @Override public void on(JSONObject o) { App.toast("删掉了"); finish(); }
+                                    }, new App.Cb<Exception>() {
+                                        @Override public void on(Exception e) { App.toast(e.getMessage()); }
+                                    });
+                                }
+                            }).setNegativeButton("算了", null).show();
+                }
+            });
+            acts.addView(del);
+        }
+        bodyBox.addView(acts, ap);
 
         bodyBox.addView(Ui.tv(this, "评论", Ui.DIM, 12.5f, false), gap(18));
 

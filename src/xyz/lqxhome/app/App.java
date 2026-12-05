@@ -81,6 +81,8 @@ public class App extends Application {
 
     public static String token() { return get("token", ""); }
     public static void setToken(String t) { put("token", t == null ? "" : t); }
+    public static int themeMode() { return Integer.parseInt(get("theme", "0")); }
+    public static void setThemeMode(int m) { put("theme", String.valueOf(m)); }
     public static String base() { return get("base", "https://pic.lqxhome.xyz"); }
     public static void setBase(String b) { put("base", b); }
 
